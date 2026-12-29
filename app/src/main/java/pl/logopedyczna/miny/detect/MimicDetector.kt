@@ -43,7 +43,6 @@ class MimicDetector {
     private var lastTime = -1L
 
     val isCalibrated get() = baseline != null
-    val calibrationProgress get() = if (isCalibrated) 1f else samples.size / CALIBRATION_FRAMES.toFloat()
 
     fun recalibrate() {
         baseline = null

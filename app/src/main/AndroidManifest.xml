@@ -6,7 +6,7 @@
     <uses-feature android:name="android.hardware.camera.any" />
 
     <!-- Obraz dziecka nie może opuścić telefonu, więc aplikacja nie ma dostępu do internetu.
-         MediaPipe dokłada te uprawnienia dla swoich statystyk; usuwamy je razem z usługami wysyłki. -->
+         MediaPipe dokłada te uprawnienia dla swoich statystyk; usuwamy je, więc wysyłka nie działa. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 

@@ -20,7 +20,6 @@ class AnalyzedFrame(
     val face: FaceFrame?,
     /** Oceny min albo null: brak twarzy lub trwa kalibracja. */
     val scores: FloatArray?,
-    val calibration: Float,
     val timeMs: Long,
 )
 
@@ -43,8 +42,6 @@ class FaceAnalyzer(
     private var raw: Bitmap? = null
     private val ring = arrayOfNulls<Bitmap>(4)
     private var ringIndex = 0
-    private val matrix = Matrix()
-    private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private var lastTimestamp = 0L
     private var lastFaceMs = 0L
 
@@ -64,7 +61,7 @@ class FaceAnalyzer(
         }
         if (face != null) lastFaceMs = now
         val scores = face?.let { detector.update(it, now) }
-        onFrame(AnalyzedFrame(upright, face, scores, detector.calibrationProgress, now))
+        onFrame(AnalyzedFrame(upright, face, scores, now))
     }
 
     /** Wołać na wątku analizy. */
@@ -108,12 +105,7 @@ class FaceAnalyzer(
         ringIndex = (ringIndex + 1) % ring.size
         val target = ring[ringIndex]?.takeIf { it.width == w && it.height == h }
             ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { ring[ringIndex] = it }
-        matrix.reset()
-        matrix.postTranslate(-image.width / 2f, -image.height / 2f)
-        matrix.postRotate(rotation.toFloat())
-        if (mirror) matrix.postScale(-1f, 1f)
-        matrix.postTranslate(w / 2f, h / 2f)
-        Canvas(target).drawBitmap(source, matrix, paint)
+        drawUpright(source, image.width, image.height, rotation, mirror, target)
         return target
     }
 
@@ -138,4 +130,17 @@ class FaceAnalyzer(
     private companion object {
         const val NEW_PERSON_AFTER_MS = 3000L
     }
+}
+
+/**
+ * Obraca obraz z matrycy do pionu i opcjonalnie odbija jak w lustrze.
+ * [source] może być szerszy niż [width], bo wiersze z kamery bywają dopełnione pustymi pikselami.
+ */
+internal fun drawUpright(source: Bitmap, width: Int, height: Int, rotation: Int, mirror: Boolean, target: Bitmap) {
+    val m = Matrix()
+    m.postTranslate(-width / 2f, -height / 2f)
+    m.postRotate(rotation.toFloat())
+    if (mirror) m.postScale(-1f, 1f)
+    m.postTranslate(target.width / 2f, target.height / 2f)
+    Canvas(target).drawBitmap(source, m, Paint(Paint.FILTER_BITMAP_FLAG))
 }

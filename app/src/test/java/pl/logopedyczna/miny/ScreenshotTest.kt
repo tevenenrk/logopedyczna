@@ -46,7 +46,7 @@ class ScreenshotTest {
         root.layout(0, 0, w, h)
 
         val (bmp, face) = fromFurtherAway(fixture, if (w > h) 1280 else 720)
-        stage.show(AnalyzedFrame(bmp, face, null, 1f, 0))
+        stage.show(AnalyzedFrame(bmp, face, null, 0))
         stage.setEffect(e, effect)
         val image = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(image)

@@ -1,5 +1,6 @@
 package pl.logopedyczna.miny
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -58,5 +59,28 @@ class MimicDetectorTest {
         assertTrue("nie powinna brać otwartej buzi od razu", !d.isCalibrated)
         while (t < 7000) { d.update(open, t); t += 33 }
         assertTrue(d.isCalibrated)
+    }
+
+    /** Cała zabawa od wykrytej twarzy do nagrody, tak jak w MainActivity. */
+    @Test
+    fun `trzy cwiczenia po trzy powtorzenia koncza sie nagrodami`() {
+        val detector = MimicDetector()
+        val session = ExerciseSession()
+        val events = ArrayList<String>()
+        var t = 0L
+        fun show(pose: String, ms: Int) {
+            val f = Fixtures.face("jasna-prosto-$pose")
+            repeat(ms / 33) {
+                t += 33
+                val before = session.exercise
+                session.update(detector.update(f, t)?.get(before.ordinal), 33)?.let { events += "$before $it" }
+            }
+        }
+        show("neutral", 1500)
+        for (pose in listOf("jezyk", "dziubek", "policzki")) {
+            repeat(3) { show(pose, 1200); show("neutral2", 700) }
+            show("neutral2", 5000)
+        }
+        assertEquals(Exercise.entries.flatMap { listOf("$it REP", "$it REP", "$it REWARD", "$it NEXT") }, events)
     }
 }
