@@ -5,10 +5,10 @@
     <string name="next">Następne ›</string>
     <string name="settings">Ustawienia</string>
     <string name="done">Gotowe</string>
-    <string name="recalibrate">Nowa osoba</string>
+    <string name="recalibrate">Zwykła buzia od nowa</string>
     <string name="reps">Powtórzenia do nagrody: %d</string>
-    <string name="sensitivity_title">Czułość</string>
-    <string name="sensitivity_help">Suwak w prawo, jeśli dziecko robi minę, a filtr się nie włącza. W lewo, jeśli włącza się sam. Zielony pasek pokazuje na żywo, co widzi aplikacja: pełny oznacza minę zaliczoną.</string>
+    <string name="exercises_title">Ćwiczenia i czułość</string>
+    <string name="sensitivity_help">Odznacz miny, których na razie nie ćwiczycie. Suwak w prawo, jeśli dziecko robi minę, a filtr się nie włącza. W lewo, jeśli włącza się sam. Zielony pasek pokazuje na żywo, co widzi aplikacja: pełny oznacza minę zaliczoną.</string>
     <string name="sensitivity_of">Czułość: %s</string>
     <string name="show_face">Pokaż buzię do kamery</string>
     <string name="neutral_face">Zrób zwykłą buzię…</string>
@@ -17,4 +17,35 @@
     <string name="camera_error">Nie udało się włączyć kamery</string>
     <string name="permission_text">Żeby zakładać śmieszne filtry, muszę widzieć buzię.\n\nObraz z kamery zostaje w telefonie: niczego nie nagrywam i nie wysyłam.</string>
     <string name="permission_button">Włącz kamerę</string>
+
+    <string name="who">Kto ćwiczy</string>
+    <string name="no_profile">Bez profilu</string>
+    <string name="add_person">+ Dodaj osobę…</string>
+    <string name="person_name">Imię</string>
+    <string name="add">Dodaj</string>
+    <string name="cancel">Anuluj</string>
+    <string name="remove">Usuń</string>
+    <string name="remove_person">Usuń tę osobę</string>
+    <string name="remove_question">Usunąć profil „%s” razem z nauczonymi minami?</string>
+    <string name="no_profile_help">Dodaj osobę, a apka dopasuje się do jej twarzy.</string>
+    <string name="profile_help">Zapisujemy tylko imię i kilka liczb, bez zdjęć.</string>
+    <string name="teach">Naucz apkę min: %s</string>
+    <string name="level_standard">Poziom zwykły</string>
+    <string name="level_easy">Łatwy start: zaliczamy już próby (%d%%)</string>
+    <string name="level_learned">Nauczona dla tej osoby (%d%%)</string>
+
+    <string name="teach_title">Uczymy apkę: %1$s, mina %2$d z %3$d</string>
+    <string name="teach_title_short">Uczymy apkę: %s</string>
+    <string name="teach_close">Zakończ</string>
+    <string name="teach_help">Gdy mina wyjdzie, dotknij „Zapamiętaj”. Jeśli dziecko jej jeszcze nie umie, po prostu ją pomiń: apka będzie na początku zaliczać już próby.</string>
+    <string name="teach_weak">Ta mina wygląda prawie jak zwykła buzia. Spróbujcie wyraźniej albo pomińcie ją na razie.</string>
+    <string name="teach_wait">Najpierw zwykła, spokojna buzia na wprost…</string>
+    <string name="teach_recording">Trzymaj minę… zapamiętuję!</string>
+    <string name="teach_record">Zapamiętaj</string>
+    <string name="teach_skip">Jeszcze nie umie</string>
+    <string name="teach_keep">Zostaw jak było</string>
+    <string name="teach_basics_done">Podstawowe miny gotowe!</string>
+    <string name="teach_basics_help">Możecie już ćwiczyć. Trudniejszych min apka też może się nauczyć, teraz albo kiedy indziej.</string>
+    <string name="teach_harder">Trudniejsze miny</string>
+    <string name="teach_practice">Ćwiczymy!</string>
 </resources>

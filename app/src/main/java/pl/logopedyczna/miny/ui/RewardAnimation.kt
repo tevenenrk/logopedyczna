@@ -51,6 +51,17 @@ class RewardAnimation {
             Exercise.TONGUE -> genius(c, t, fade, unit, spot)
             Exercise.PUCKER -> kisses(c, t, fade, unit, h, spot)
             Exercise.PUFF -> balloons(c, t, fade, w, h, unit)
+            Exercise.SMILE -> {
+                cameraFlashes(c, t, fade, w, h, unit)
+                rain(t, w, h, unit) { x, y, s, turn, i -> shape(c, Shapes.star, x, y, s, turn, alpha(CONFETTI[i % CONFETTI.size], fade)) }
+            }
+            Exercise.NOSE -> flies(c, t, fade, unit, spot)
+            Exercise.TEETH -> {
+                roars(c, t, fade, unit, spot)
+                rain(t, w, h, unit) { x, y, s, turn, _ -> paw(c, x, y, s, turn * 0.15f, fade) }
+            }
+            Exercise.UPPER_LIP -> rain(t, w, h, unit) { x, y, s, turn, _ -> carrot(c, x, y, s * 1.5f, turn * 0.5f, fade) }
+            Exercise.LOWER_LIP -> rain(t, w, h, unit) { x, y, s, turn, _ -> bone(c, x, y, s * 1.4f, turn, fade) }
         }
         banner(c, t, fade, w, h, unit)
     }
@@ -122,6 +133,102 @@ class RewardAnimation {
             val popAt = if (i % 3 == 0) 1.5f + rnd.nextFloat() else Float.MAX_VALUE
             if (age < popAt) balloon(c, x, y, size, color, age, fade) else confetti(c, x, y, size, age - popAt, fade, rnd)
         }
+    }
+
+    /** Deszcz przedmiotów na cały ekran: [item] dostaje położenie, rozmiar, obrót i numer. */
+    private inline fun rain(t: Float, w: Float, h: Float, unit: Float, item: (Float, Float, Float, Float, Int) -> Unit) {
+        for (i in 0 until 26) {
+            val age = t - scatter(i * 3) * 2.2f
+            if (age < 0) continue
+            val s = unit * (0.035f + 0.025f * scatter(i * 7))
+            val y = -s * 2 + age * h * (0.38f + 0.2f * scatter(i * 5))
+            if (y > h + s * 2) continue
+            item(w * scatter(i) + sin(age * 2 + i) * unit * 0.03f, y, s, age * 160 + i * 50, i)
+        }
+    }
+
+    private fun cameraFlashes(c: Canvas, t: Float, fade: Float, w: Float, h: Float, unit: Float) {
+        // Łagodne rozbłyski w różnych miejscach zamiast migania całym ekranem.
+        for (i in 0 until 9) {
+            val age = (t - i * 0.33f) % 3f
+            if (age !in 0f..0.5f) continue
+            val glow = sin(age / 0.5f * PI.toFloat())
+            val x = w * scatter(i * 2 + 1)
+            val y = h * (0.08f + 0.6f * scatter(i * 5 + 2))
+            fill.color = alpha(Color.WHITE, fade * glow * 0.35f)
+            c.drawCircle(x, y, unit * 0.13f * glow, fill)
+            fill.color = alpha(Color.WHITE, fade * glow)
+            c.drawCircle(x, y, unit * 0.045f * glow, fill)
+        }
+    }
+
+    private val costumes = Costumes()
+
+    private fun flies(c: Canvas, t: Float, fade: Float, unit: Float, spot: FaceSpot) {
+        for (i in 0 until 12) {
+            val r = spot.size * (0.6f + 0.6f * scatter(i)) * min(1f, t * 1.5f)
+            val a = t * (1.1f + scatter(i * 3)) * (if (i % 2 == 0) 1 else -1) + i
+            val size = unit * 0.024f * fade
+            costumes.fly(c, spot.x + cos(a) * r, spot.y + sin(a * 1.3f) * r * 0.9f, size, t + i)
+        }
+        for (i in 0 until 5) {
+            val age = t - 0.3f - i * 0.8f
+            if (age !in 0f..1.6f) continue
+            val side = if (i % 2 == 0) -1 else 1
+            label(c, "Kum!", spot.x + side * spot.size * (0.55f + age * 0.15f), spot.y - spot.size * (0.6f + age * 0.3f), unit * 0.09f * pop(age), fade * (1 - age / 1.6f))
+        }
+    }
+
+    private fun roars(c: Canvas, t: Float, fade: Float, unit: Float, spot: FaceSpot) {
+        for (i in 0 until 4) {
+            val age = t - i * 1.1f
+            if (age !in 0f..1.1f) continue
+            stroke.color = alpha(YELLOW, fade * (1 - age / 1.1f))
+            stroke.strokeWidth = unit * 0.02f
+            for (k in 1..3) c.drawCircle(spot.mouthX, spot.mouthY, spot.size * (0.25f * k + age * 0.8f), stroke)
+            label(c, "Wrrr!", spot.mouthX, spot.mouthY + spot.size * 0.75f, unit * 0.13f * pop(age), fade * (1 - age / 1.1f))
+        }
+    }
+
+    private fun paw(c: Canvas, x: Float, y: Float, s: Float, turn: Float, fade: Float) {
+        c.save()
+        c.rotate(sin(turn * 0.05f) * 30, x, y)
+        fill.color = alpha(PAW, fade * 0.95f)
+        c.drawOval(x - s * 0.75f, y - s * 0.2f, x + s * 0.75f, y + s, fill)
+        for ((dx, dy) in listOf(-0.85f to -0.25f, -0.32f to -0.75f, 0.32f to -0.75f, 0.85f to -0.25f)) {
+            c.drawOval(x + (dx - 0.24f) * s, y + (dy - 0.32f) * s, x + (dx + 0.24f) * s, y + (dy + 0.32f) * s, fill)
+        }
+        c.restore()
+    }
+
+    private fun carrot(c: Canvas, x: Float, y: Float, s: Float, turn: Float, fade: Float) {
+        c.save()
+        c.rotate(turn, x, y)
+        stroke.color = alpha(0xFF3FAE49.toInt(), fade)
+        stroke.strokeWidth = s * 0.16f
+        for (k in -1..1) c.drawLine(x, y - s * 0.6f, x + k * s * 0.35f, y - s * 1.15f, stroke)
+        path.rewind()
+        path.moveTo(x - s * 0.38f, y - s * 0.5f)
+        path.quadTo(x, y - s * 0.85f, x + s * 0.38f, y - s * 0.5f)
+        path.quadTo(x + s * 0.25f, y + s * 0.4f, x, y + s)
+        path.quadTo(x - s * 0.25f, y + s * 0.4f, x - s * 0.38f, y - s * 0.5f)
+        path.close()
+        fill.color = alpha(0xFFFF8A2B.toInt(), fade)
+        c.drawPath(path, fill)
+        stroke.color = alpha(0xFFD96A12.toInt(), fade)
+        stroke.strokeWidth = s * 0.06f
+        c.drawLine(x - s * 0.28f, y - s * 0.2f, x - s * 0.02f, y - s * 0.14f, stroke)
+        c.drawLine(x + s * 0.2f, y + s * 0.14f, x, y + s * 0.18f, stroke)
+        c.restore()
+    }
+
+    private fun bone(c: Canvas, x: Float, y: Float, s: Float, turn: Float, fade: Float) {
+        c.save()
+        c.rotate(turn, x, y)
+        fill.color = alpha(0xFFFFF6E0.toInt(), fade)
+        c.drawRect(x - s * 0.7f, y - s * 0.17f, x + s * 0.7f, y + s * 0.17f, fill)
+        for (dx in listOf(-0.75f, 0.75f)) for (dy in listOf(-0.2f, 0.2f)) c.drawCircle(x + dx * s, y + dy * s, s * 0.26f, fill)
+        c.restore()
     }
 
     private fun balloon(c: Canvas, x: Float, y: Float, r: Float, color: Int, t: Float, fade: Float) {
@@ -242,6 +349,7 @@ class RewardAnimation {
     companion object {
         const val BURST_S = 0.9f
         private const val YELLOW = 0xFFFFD23F.toInt()
+        private const val PAW = 0xFF8A4A22.toInt()
         private const val CYAN = 0xFF4CD7F6.toInt()
         private const val NAVY = 0xFF22315C.toInt()
         private const val LIP_RED = 0xFFF0325A.toInt()

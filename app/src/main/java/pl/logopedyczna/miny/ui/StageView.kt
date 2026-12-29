@@ -39,6 +39,7 @@ class StageView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
 
     private val springs = Array(Exercise.entries.size) { Spring() }
     private val hair = EinsteinHair()
+    private val costumes = Costumes()
     private val warp = FaceWarp()
     private val rewards = RewardAnimation()
     private val spot = FaceSpot()
@@ -106,7 +107,7 @@ class StageView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         if (face != null) {
             drawBlush(canvas, face)
             drawLips(canvas, face)
-            hair.draw(canvas, face, springs[Exercise.TONGUE.ordinal].value, now % 100_000 / 1000f)
+            drawCostumes(canvas, face, now % 100_000 / 1000f)
             updateSpot(face, scale)
         }
         canvas.restore()
@@ -119,6 +120,22 @@ class StageView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
 
         val moving = springs.any { it.value > 0.01f } || target > 0
         if (moving || rewarding || (burstAt != NEVER && burst < RewardAnimation.BURST_S)) postInvalidateOnAnimation()
+    }
+
+    private fun drawCostumes(c: Canvas, f: FaceFrame, t: Float) {
+        for (e in Exercise.entries) {
+            val amount = springs[e.ordinal].value
+            if (amount < 0.02f) continue
+            when (e) {
+                Exercise.TONGUE -> hair.draw(c, f, amount, t)
+                Exercise.PUCKER, Exercise.PUFF -> Unit // te zniekształcają sam obraz
+                Exercise.SMILE -> costumes.movieStar(c, f, amount, t)
+                Exercise.NOSE -> costumes.frog(c, f, amount, t)
+                Exercise.TEETH -> costumes.lion(c, f, amount, t)
+                Exercise.UPPER_LIP -> costumes.rabbit(c, f, amount, t)
+                Exercise.LOWER_LIP -> costumes.bulldog(c, f, amount, t)
+            }
+        }
     }
 
     private fun faceWidth(f: FaceFrame) =

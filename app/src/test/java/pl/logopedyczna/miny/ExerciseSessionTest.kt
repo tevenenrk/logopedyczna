@@ -40,7 +40,12 @@ class ExerciseSessionTest {
     }
 
     @Test
-    fun `po ostatnim cwiczeniu wraca pierwsze`() {
-        assertEquals(Exercise.TONGUE, Exercise.PUFF.next())
+    fun `po ostatnim cwiczeniu wraca pierwsze, a odznaczone sa pomijane`() {
+        val s = ExerciseSession()
+        s.enabled = listOf(Exercise.PUCKER, Exercise.NOSE)
+        assertEquals(Exercise.PUCKER, s.exercise)
+        s.select(s.next())
+        assertEquals(Exercise.NOSE, s.exercise)
+        assertEquals(Exercise.PUCKER, s.next())
     }
 }

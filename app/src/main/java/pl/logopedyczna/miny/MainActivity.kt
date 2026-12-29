@@ -11,10 +11,12 @@ import android.util.Size
 import android.view.Surface
 import android.view.View
 import android.view.WindowManager
+import android.widget.Button
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.VisibleForTesting
 import androidx.camera.core.AspectRatio
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -41,12 +43,16 @@ import java.util.concurrent.Executors
 class MainActivity : ComponentActivity() {
     private val analysisExecutor = Executors.newSingleThreadExecutor()
     private lateinit var settings: Settings
-    private val detector = MimicDetector()
+    @VisibleForTesting
+    internal val detector = MimicDetector()
     private val session = ExerciseSession()
     private var analyzer: FaceAnalyzer? = null
     private var analysis: ImageAnalysis? = null
     private var settingsDialog: SettingsDialog? = null
     private var lastFrameMs = 0L
+
+    /** Trwająca nauka min albo null, gdy dziecko po prostu ćwiczy. */
+    private var teaching: Teaching? = null
 
     private lateinit var stage: StageView
     private lateinit var card: View
@@ -55,6 +61,14 @@ class MainActivity : ComponentActivity() {
     private lateinit var stars: StarsView
     private lateinit var message: TextView
     private lateinit var permissionPanel: View
+    private lateinit var next: View
+    private lateinit var settingsButton: View
+    private lateinit var teachPanel: View
+    private lateinit var teachTitle: TextView
+    private lateinit var teachText: TextView
+    private lateinit var teachHelp: TextView
+    private lateinit var teachPrimary: Button
+    private lateinit var teachSecondary: Button
 
     private val askForCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) startCamera() else permissionPanel.visibility = View.VISIBLE
@@ -91,10 +105,20 @@ class MainActivity : ComponentActivity() {
             insets
         }
 
-        settings = Settings(this)
+        next = findViewById(R.id.next)
+        settingsButton = findViewById(R.id.settings)
+        teachPanel = findViewById(R.id.teach_panel)
+        teachTitle = findViewById(R.id.teach_title)
+        teachText = findViewById(R.id.teach_text)
+        teachHelp = findViewById(R.id.teach_help)
+        teachPrimary = findViewById(R.id.teach_primary)
+        teachSecondary = findViewById(R.id.teach_secondary)
+        findViewById<View>(R.id.teach_close).setOnClickListener { stopTeaching() }
+
+        settings = Settings(getSharedPreferences("ustawienia", MODE_PRIVATE))
         applySettings()
-        findViewById<View>(R.id.next).setOnClickListener { goTo(session.exercise.next()) }
-        findViewById<View>(R.id.settings).setOnClickListener { openSettings() }
+        next.setOnClickListener { goTo(session.next()) }
+        settingsButton.setOnClickListener { openSettings() }
         findViewById<View>(R.id.permission_button).setOnClickListener { requestCameraAgain() }
         showExercise()
 
@@ -172,17 +196,21 @@ class MainActivity : ComponentActivity() {
         analysis = useCase
     }
 
-    private fun onFrame(frame: AnalyzedFrame) {
+    @VisibleForTesting
+    internal fun onFrame(frame: AnalyzedFrame) {
         val dt = if (lastFrameMs == 0L) 0 else frame.timeMs - lastFrameMs
         lastFrameMs = frame.timeMs
-        settingsDialog?.showScores(frame.scores)
+        settingsDialog?.showScores(frame.reading?.scores)
+        teaching?.let { return onTeachingFrame(it, frame, dt) }
 
-        val score = frame.scores?.get(session.exercise.ordinal)
+        val score = frame.reading?.scores?.get(session.exercise.ordinal)
         when (session.update(score, dt)) {
             ExerciseSession.Event.REP -> stage.playBurst()
             ExerciseSession.Event.REWARD -> {
                 stage.playBurst()
                 stage.playReward(session.exercise, ExerciseSession.REWARD_MS)
+                settings.raiseAfterReward(session.exercise)
+                applySettings()
             }
             ExerciseSession.Event.NEXT -> showExercise()
             null -> Unit
@@ -204,7 +232,7 @@ class MainActivity : ComponentActivity() {
         val text = when {
             session.phase == ExerciseSession.Phase.REWARD -> ""
             frame.face == null -> getString(R.string.show_face)
-            frame.scores == null -> getString(R.string.neutral_face)
+            frame.reading == null -> getString(R.string.neutral_face)
             session.waitingForRelease -> e.release
             session.holdProgress > 0.05f -> getString(R.string.hold)
             else -> e.hint
@@ -229,16 +257,111 @@ class MainActivity : ComponentActivity() {
 
     private fun applySettings() {
         session.repsGoal = settings.reps
-        for (e in Exercise.entries) detector.sensitivity[e.ordinal] = settings.sensitivity(e)
+        for (e in Exercise.entries) {
+            detector.sensitivity[e.ordinal] = settings.sensitivity(e)
+            detector.levels[e.ordinal] = settings.level(e)
+        }
+        val before = session.exercise
+        session.enabled = Exercise.entries.filter { settings.isEnabled(it) }
+        if (session.exercise != before) goTo(session.exercise)
+    }
+
+    private fun onPersonChanged() {
+        settingsDialog?.dismiss()
+        applySettings()
+        goTo(session.enabled.first())
+        analyzer?.recalibrateRequested = true
+        openSettings()
+    }
+
+    private fun startTeaching() {
+        stage.stopReward()
+        analyzer?.recalibrateRequested = true
+        teaching = Teaching(onLearned = settings::saveLearned)
+        message.visibility = View.INVISIBLE
+        showPracticeControls(false)
+        showTeaching(neutralKnown = false)
+    }
+
+    private fun showPracticeControls(practice: Boolean) {
+        for (v in listOf(next, stars, settingsButton)) v.visibility = if (practice) View.VISIBLE else View.GONE
+        teachPanel.visibility = if (practice) View.GONE else View.VISIBLE
+        // Przycisk „Następne” sam daje karcie dolny margines; bez niego trzeba go dodać.
+        card.updatePadding(bottom = if (practice) 0 else card.paddingTop)
+    }
+
+    private fun stopTeaching() {
+        teaching = null
+        showPracticeControls(true)
+        applySettings()
+        goTo(session.enabled.first())
+    }
+
+    private fun onTeachingFrame(t: Teaching, frame: AnalyzedFrame, dt: Long) {
+        val measures = frame.reading?.measures
+        val before = t.exercise
+        t.onFrame(measures, dt)
+        if (t.exercise != before) stage.playBurst()
+        if (t.phase == Teaching.Phase.DONE) return stopTeaching()
+        val amount = if (t.phase == Teaching.Phase.BASICS_DONE) 0f else measures?.get(t.exercise.ordinal) ?: 0f
+        stage.setEffect(t.exercise, smoothstep(0.15f, 0.7f, amount))
+        stage.show(frame)
+        pictogram.progress = amount.coerceIn(0f, 1f)
+        showTeaching(neutralKnown = measures != null)
+    }
+
+    private fun showTeaching(neutralKnown: Boolean) {
+        val t = teaching ?: return
+        val name = settings.active?.name.orEmpty()
+        val basicsDone = t.phase == Teaching.Phase.BASICS_DONE
+        pictogram.exercise = t.exercise
+        setText(title, t.exercise.title)
+        setText(teachTitle, if (basicsDone) getString(R.string.teach_title_short, name) else getString(R.string.teach_title, name, t.step, t.steps))
+        setText(teachText, when {
+            basicsDone -> getString(R.string.teach_basics_done)
+            !neutralKnown -> getString(R.string.teach_wait)
+            t.phase == Teaching.Phase.RECORDING -> getString(R.string.teach_recording)
+            else -> t.exercise.hint
+        })
+        setText(teachHelp, getString(when {
+            basicsDone -> R.string.teach_basics_help
+            t.tooWeak -> R.string.teach_weak
+            else -> R.string.teach_help
+        }))
+        // Dłuższe wyjaśnienie tylko na początku, żeby panel nie zasłaniał buzi.
+        teachHelp.visibility = if (basicsDone || t.tooWeak || t.step == 1) View.VISIBLE else View.GONE
+        setText(teachPrimary, getString(if (basicsDone) R.string.teach_practice else R.string.teach_record))
+        setText(teachSecondary, getString(when {
+            basicsDone -> R.string.teach_harder
+            settings.levelKind(t.exercise) == LevelKind.LEARNED -> R.string.teach_keep
+            else -> R.string.teach_skip
+        }))
+        teachPrimary.isEnabled = basicsDone || (neutralKnown && t.phase == Teaching.Phase.SHOW)
+        teachPrimary.setOnClickListener { if (basicsDone) stopTeaching() else t.record() }
+        teachSecondary.setOnClickListener {
+            if (basicsDone) t.continueWithHarder() else t.skip()
+            if (t.phase == Teaching.Phase.DONE) stopTeaching() else showTeaching(neutralKnown)
+        }
+    }
+
+    private fun setText(view: TextView, text: String) {
+        if (view.text.toString() != text) view.text = text
     }
 
     private fun openSettings() {
-        settingsDialog = SettingsDialog(
+        if (teaching != null) return
+        var opened: SettingsDialog? = null
+        opened = SettingsDialog(
             this, settings,
             onChange = ::applySettings,
             onRecalibrate = { analyzer?.recalibrateRequested = true },
-            onClose = { settingsDialog = null },
-        ).also { it.show() }
+            onPersonChanged = ::onPersonChanged,
+            onTeach = ::startTeaching,
+            // Android zgłasza zamknięcie z opóźnieniem, gdy może już być otwarte następne okno.
+            onClose = { if (settingsDialog === opened) settingsDialog = null },
+        )
+        settingsDialog = opened
+        opened.show()
     }
 
     private companion object {

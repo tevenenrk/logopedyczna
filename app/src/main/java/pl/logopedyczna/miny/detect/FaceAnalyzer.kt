@@ -18,8 +18,8 @@ import com.google.mediapipe.tasks.vision.facelandmarker.FaceLandmarkerResult
 class AnalyzedFrame(
     val bitmap: Bitmap,
     val face: FaceFrame?,
-    /** Oceny min albo null: brak twarzy lub trwa kalibracja. */
-    val scores: FloatArray?,
+    /** Odczyt min albo null: brak twarzy lub trwa zapamiętywanie zwykłej buzi. */
+    val reading: MimicDetector.Reading?,
     val timeMs: Long,
 )
 
@@ -60,8 +60,8 @@ class FaceAnalyzer(
             detector.recalibrate()
         }
         if (face != null) lastFaceMs = now
-        val scores = face?.let { detector.update(it, now) }
-        onFrame(AnalyzedFrame(upright, face, scores, now))
+        val reading = face?.let { detector.update(it, now) }
+        onFrame(AnalyzedFrame(upright, face, reading, now))
     }
 
     /** Wołać na wątku analizy. */
@@ -123,6 +123,8 @@ class FaceAnalyzer(
             pucker = score("mouthPucker"),
             jawOpen = score("jawOpen"),
             smile = (score("mouthSmileLeft") + score("mouthSmileRight")) / 2,
+            rollLower = score("mouthRollLower"),
+            rollUpper = score("mouthRollUpper"),
             pixel = bitmap::getPixel,
         )
     }

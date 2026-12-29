@@ -8,6 +8,13 @@ class ExerciseSession(var repsGoal: Int = 3) {
     enum class Phase { EXERCISE, REWARD }
     enum class Event { REP, REWARD, NEXT }
 
+    /** Ćwiczenia wybrane w ustawieniach; nigdy nie jest pusta. */
+    var enabled: List<Exercise> = Exercise.entries
+        set(value) {
+            field = value.ifEmpty { Exercise.entries }
+            if (exercise !in field) select(field.first())
+        }
+
     var exercise = Exercise.TONGUE
         private set
     var phase = Phase.EXERCISE
@@ -29,7 +36,7 @@ class ExerciseSession(var repsGoal: Int = 3) {
         if (phase == Phase.REWARD) {
             rewardMs += dt
             if (rewardMs < REWARD_MS) return null
-            select(exercise.next())
+            select(next())
             return Event.NEXT
         }
         if (score == null) {
@@ -51,6 +58,9 @@ class ExerciseSession(var repsGoal: Int = 3) {
         rewardMs = 0f
         return Event.REWARD
     }
+
+    fun next(): Exercise =
+        enabled.firstOrNull { it.ordinal > exercise.ordinal } ?: enabled.first()
 
     fun select(next: Exercise) {
         exercise = next

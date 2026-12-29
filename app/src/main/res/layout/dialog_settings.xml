@@ -11,6 +11,45 @@
         android:paddingTop="16dp">
 
         <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/who"
+            android:textColor="@color/navy"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/person"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:contentDescription="@string/who" />
+
+        <TextView
+            android:id="@+id/person_help"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/teach"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/yellow"
+            android:textAllCaps="false"
+            android:textColor="@color/navy"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/remove_person"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/remove_person"
+            android:textAllCaps="false"
+            android:textColor="#B3263E" />
+
+        <TextView
             android:id="@+id/reps_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -28,7 +67,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/sensitivity_title"
+            android:text="@string/exercises_title"
             android:textColor="@color/navy"
             android:textSize="16sp"
             android:textStyle="bold" />

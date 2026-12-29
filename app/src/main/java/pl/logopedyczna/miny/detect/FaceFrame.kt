@@ -39,6 +39,8 @@ class FaceFrame(
     val pucker: Float,
     val jawOpen: Float,
     val smile: Float,
+    val rollLower: Float,
+    val rollUpper: Float,
     val pixel: (Int, Int) -> Int,
 ) {
     fun dist(a: Int, b: Int): Float {

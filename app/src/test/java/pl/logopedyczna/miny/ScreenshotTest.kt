@@ -76,7 +76,7 @@ class ScreenshotTest {
             drawBitmap(small, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
         }
         fun FloatArray.moved(d: Float) = FloatArray(size) { this[it] * s + d }
-        return big to FaceFrame(width, 960, f.x.moved(dx), f.y.moved(dy), f.z.moved(0f), f.pucker, f.jawOpen, f.smile, big::getPixel)
+        return big to FaceFrame(width, 960, f.x.moved(dx), f.y.moved(dy), f.z.moved(0f), f.pucker, f.jawOpen, f.smile, f.rollLower, f.rollUpper, big::getPixel)
     }
 
     @Test fun zwykla() = shoot("0-zwykla", 822, 1782, "jasna-prosto-neutral", Exercise.TONGUE, 0f)
@@ -87,6 +87,16 @@ class ScreenshotTest {
     @Test fun nagrodaDziubek() = shoot("5-nagroda-dziubek", 822, 1782, "jasna-prosto-dziubek", Exercise.PUCKER, 1f, rewardMs = 2400)
     @Test fun nagrodaPoliczki() = shoot("6-nagroda-policzki", 822, 1782, "ciemna-prosto-policzki", Exercise.PUFF, 1f, rewardMs = 2600)
     @Test fun powtorzenie() = shoot("7-powtorzenie", 822, 1782, "jasna-obrot-policzki", Exercise.PUFF, 1f, burstMs = 400)
+    @Test fun usmiech() = shoot("a1-usmiech", 822, 1782, "jasna-prosto-usmiech", Exercise.SMILE, 1f)
+    @Test fun nos() = shoot("a2-nos", 822, 1782, "jasna-prosto-nos", Exercise.NOSE, 1f)
+    @Test fun zeby() = shoot("a3-zeby", 822, 1782, "srednia-prosto-zeby", Exercise.TEETH, 1f)
+    @Test fun gorna() = shoot("a4-gorna", 822, 1782, "jasna-obrot-gorna", Exercise.UPPER_LIP, 1f)
+    @Test fun dolna() = shoot("a5-dolna", 822, 1782, "srednia-prosto-dolna", Exercise.LOWER_LIP, 1f)
+    @Test fun nagrodaUsmiech() = shoot("b1-nagroda", 822, 1782, "jasna-prosto-usmiech", Exercise.SMILE, 1f, rewardMs = 2500)
+    @Test fun nagrodaNos() = shoot("b2-nagroda", 822, 1782, "jasna-prosto-nos", Exercise.NOSE, 1f, rewardMs = 2500)
+    @Test fun nagrodaZeby() = shoot("b3-nagroda", 822, 1782, "srednia-prosto-zeby", Exercise.TEETH, 1f, rewardMs = 2500)
+    @Test fun nagrodaGorna() = shoot("b4-nagroda", 822, 1782, "jasna-obrot-gorna", Exercise.UPPER_LIP, 1f, rewardMs = 2500)
+    @Test fun nagrodaDolna() = shoot("b5-nagroda", 822, 1782, "srednia-prosto-dolna", Exercise.LOWER_LIP, 1f, rewardMs = 2500)
     @Test @Config(qualifiers = "pl-w891dp-h411dp-xhdpi")
     fun poziomo() = shoot("8-poziomo", 1782, 822, "jasna-prosto-jezyk", Exercise.TONGUE, 1f)
 }

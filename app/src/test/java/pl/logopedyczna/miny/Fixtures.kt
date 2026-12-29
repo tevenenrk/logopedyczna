@@ -14,12 +14,12 @@ object Fixtures {
 
     fun face(name: String, img: Bitmap = image(name)): FaceFrame {
         val lines = File(dir, "$name.txt").readLines()
-        val (pucker, jaw, smileL, smileR) = lines[0].split(' ').map { it.toFloat() }
+        val blend = lines[0].split(' ').map { it.toFloat() }
         val p = lines.drop(1).filter { it.isNotBlank() }.map { l -> l.split(' ').map { it.toFloat() } }
         return FaceFrame(
             img.width, img.height,
             FloatArray(p.size) { p[it][0] }, FloatArray(p.size) { p[it][1] }, FloatArray(p.size) { p[it][2] },
-            pucker, jaw, (smileL + smileR) / 2, img::getPixel,
+            blend[0], blend[1], (blend[2] + blend[3]) / 2, blend[4], blend[5], img::getPixel,
         )
     }
 }
