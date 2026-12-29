@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Śmieszne Miny</string>
+    <string name="now">Teraz ćwiczymy</string>
+    <string name="next">Następne ›</string>
+    <string name="settings">Ustawienia</string>
+    <string name="done">Gotowe</string>
+    <string name="recalibrate">Nowa osoba</string>
+    <string name="reps">Powtórzenia do nagrody: %d</string>
+    <string name="sensitivity_title">Czułość</string>
+    <string name="sensitivity_help">Suwak w prawo, jeśli dziecko robi minę, a filtr się nie włącza. W lewo, jeśli włącza się sam. Zielony pasek pokazuje na żywo, co widzi aplikacja: pełny oznacza minę zaliczoną.</string>
+    <string name="sensitivity_of">Czułość: %s</string>
+    <string name="show_face">Pokaż buzię do kamery</string>
+    <string name="neutral_face">Zrób zwykłą buzię…</string>
+    <string name="hold">Trzymaj, trzymaj…</string>
+    <string name="loading">Chwilka…</string>
+    <string name="camera_error">Nie udało się włączyć kamery</string>
+    <string name="permission_text">Żeby zakładać śmieszne filtry, muszę widzieć buzię.\n\nObraz z kamery zostaje w telefonie: niczego nie nagrywam i nie wysyłam.</string>
+    <string name="permission_button">Włącz kamerę</string>
+</resources>

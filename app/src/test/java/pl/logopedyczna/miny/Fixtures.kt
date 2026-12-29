@@ -1,0 +1,25 @@
+package pl.logopedyczna.miny
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import pl.logopedyczna.miny.detect.FaceFrame
+import java.io.File
+
+/** Sztuczne twarze 3D (nie ma tu zdjęć prawdziwych osób) razem z tym, co wykrył na nich MediaPipe. */
+object Fixtures {
+    val dir = File("src/test/resources/twarze")
+    val people: List<String> = dir.list()!!.filter { it.endsWith(".txt") }.map { it.substringBeforeLast('-') }.distinct().sorted()
+
+    fun image(name: String): Bitmap = BitmapFactory.decodeFile(File(dir, "$name.jpg").path)
+
+    fun face(name: String, img: Bitmap = image(name)): FaceFrame {
+        val lines = File(dir, "$name.txt").readLines()
+        val (pucker, jaw, smileL, smileR) = lines[0].split(' ').map { it.toFloat() }
+        val p = lines.drop(1).filter { it.isNotBlank() }.map { l -> l.split(' ').map { it.toFloat() } }
+        return FaceFrame(
+            img.width, img.height,
+            FloatArray(p.size) { p[it][0] }, FloatArray(p.size) { p[it][1] }, FloatArray(p.size) { p[it][2] },
+            pucker, jaw, (smileL + smileR) / 2, img::getPixel,
+        )
+    }
+}
