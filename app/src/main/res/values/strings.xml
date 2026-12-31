@@ -15,7 +15,7 @@
     <string name="hold">Trzymaj, trzymaj…</string>
     <string name="loading">Chwilka…</string>
     <string name="camera_error">Nie udało się włączyć kamery</string>
-    <string name="permission_text">Żeby zakładać śmieszne filtry, muszę widzieć buzię.\n\nObraz z kamery zostaje w telefonie: niczego nie nagrywam i nie wysyłam.</string>
+    <string name="permission_text">Żeby zakładać śmieszne filtry, muszę widzieć buzię.\n\nObraz z kamery zostaje w telefonie: niczego nie nagrywam i nie wysyłam. Zdjęcia robi tylko tryb „Kalibracja”, gdy włączy go dorosły.</string>
     <string name="permission_button">Włącz kamerę</string>
 
     <string name="who">Kto ćwiczy</string>
@@ -48,4 +48,39 @@
     <string name="teach_basics_help">Możecie już ćwiczyć. Trudniejszych min apka też może się nauczyć, teraz albo kiedy indziej.</string>
     <string name="teach_harder">Trudniejsze miny</string>
     <string name="teach_practice">Ćwiczymy!</string>
+
+    <string name="now_calibration">Pokaż minę</string>
+    <string name="calibration">Kalibracja</string>
+    <string name="calibration_help">Zdjęcia min dorosłych, na których poprawimy rozpoznawanie.</string>
+    <string name="calibration_open">Kalibracja ze zdjęciami…</string>
+    <string name="close">Zamknij</string>
+    <string name="calib_intro">Dorosły pokazuje po kolei 14 min, a apka robi po 3 zdjęcia każdej. Najlepiej 2–3 osoby, w równym świetle, na wprost i bez okularów.\n\nZdjęcia zostają w telefonie, dopóki sam ich nie wyślesz. Rób je tylko dorosłym, którzy się zgodzili.</string>
+    <string name="calib_new">Zacznij z nową osobą</string>
+    <string name="calib_person_state">Osoba %1$d: %2$d z %3$d min</string>
+    <string name="calib_continue">Dokończ</string>
+    <string name="calib_continue_person">Dokończ zdjęcia: osoba %d</string>
+    <string name="calib_remove_person">Usuń zdjęcia: osoba %d</string>
+    <string name="calib_remove_question">Usunąć wszystkie zdjęcia osoby %d?</string>
+    <string name="calib_remove_all">Usuń wszystkie zdjęcia</string>
+    <string name="calib_remove_all_question">Usunąć zdjęcia wszystkich osób?</string>
+    <string name="calib_size">Pakiet, ok. %d MB</string>
+    <string name="calib_send">Wyślij pakiet…</string>
+    <string name="calib_save">Zapisz pakiet w telefonie…</string>
+    <string name="calib_saved">Pakiet zapisany</string>
+    <string name="calib_export_error">Nie udało się przygotować pakietu</string>
+    <string name="calib_photo_error">Nie udało się zapisać zdjęcia. Sprawdź, czy w telefonie jest wolne miejsce.</string>
+    <string name="calib_title">Osoba %1$d, mina %2$d z %3$d</string>
+    <string name="calib_person">Osoba %d</string>
+    <string name="calib_help">Dotknij „Zrób zdjęcia”, zrób minę i trzymaj, aż apka skończy. Odliczy od 3.</string>
+    <string name="calib_no_face">Pokaż całą twarz do kamery</string>
+    <string name="calib_hold">Trzymaj minę!</string>
+    <string name="calib_review">Czy na zdjęciach widać tę minę?</string>
+    <string name="calib_shoot">Zrób zdjęcia</string>
+    <string name="calib_skip">Pomiń</string>
+    <string name="calib_next">Dobrze, dalej</string>
+    <string name="calib_again">Powtórz</string>
+    <string name="calib_done">Gotowe, dziękuję!</string>
+    <string name="calib_done_help">Teraz może usiąść następna osoba. Gdy skończycie, wyślij pakiet.</string>
+    <string name="calib_next_person">Następna osoba</string>
+    <string name="calib_finish">Wyślij pakiet</string>
 </resources>

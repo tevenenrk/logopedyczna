@@ -12,8 +12,11 @@ object Fixtures {
 
     fun image(name: String): Bitmap = BitmapFactory.decodeFile(File(dir, "$name.jpg").path)
 
-    fun face(name: String, img: Bitmap = image(name)): FaceFrame {
-        val lines = File(dir, "$name.txt").readLines()
+    fun face(name: String, img: Bitmap = image(name)): FaceFrame = parse(File(dir, "$name.txt").readLines(), img)
+
+    /** Czyta też opisy zdjęć z kalibracji; wiersze z # to komentarze. */
+    fun parse(text: List<String>, img: Bitmap): FaceFrame {
+        val lines = text.filter { !it.startsWith("#") }
         val blend = lines[0].split(' ').map { it.toFloat() }
         val p = lines.drop(1).filter { it.isNotBlank() }.map { l -> l.split(' ').map { it.toFloat() } }
         return FaceFrame(

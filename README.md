@@ -32,6 +32,13 @@ chętnych cztery trudniejsze. Dorosły dotyka „Zapamiętaj”, gdy mina wyjdzi
   Po każdej nagrodzie próg rośnie o 10 punktów, aż do zwykłego poziomu.
 - **Bez profilu:** wszystkie miny mają zwykły poziom.
 
+## Kalibracja
+
+Na samym dole ustawień jest „Kalibracja ze zdjęciami”: dorosły pokazuje po kolei 14 min (także ich
+słabsze wersje), a apka robi po 3 zdjęcia każdej. Tak samo kolejne osoby. Dziecko nie bierze w tym udziału.
+Pakiet zip ma katalog na osobę, a w nim `mina-numer.jpg` i `.txt` z punktami twarzy, które widział
+telefon (ten sam format co `app/src/test/resources/twarze`). Zdjęć prawdziwych osób nie dodajemy do repo.
+
 ## Budowanie
 
 Android Studio: otwórz folder projektu i uruchom. Z konsoli (JDK 17+, Android SDK 36):
@@ -49,6 +56,7 @@ by kolejne wersje instalowały się jako aktualizacja. Do Google Play potrzebny 
   i uśmiech; język i wargi wykrywamy po kolorze wokół ust, a policzki po poszerzeniu dołu twarzy.
 - `Teaching`, `Settings` – nauka min i osobne ustawienia każdej osoby.
 - `ExerciseSession` – utrzymanie miny, powtórzenia, nagroda, następne ćwiczenie.
+- `calibration/` – zdjęcia min dorosłych i pakiet do wysłania.
 - `ui/StageView` – obraz, zniekształcenia, filtry i nagrody.
 
 Nowe ćwiczenie: wpis w `Exercise`, ocena w `MimicDetector.scores`, filtr w `StageView` (przebrania są w `Costumes`),
@@ -56,9 +64,11 @@ nagroda w `RewardAnimation` i mina w `PictogramView`.
 
 ## Prywatność
 
-Obraz jest przetwarzany tylko w telefonie. Zdjęcia ani filmy nie są
-zapisywane: profil osoby to tylko imię i kilka liczb. Aplikacja nie ma uprawnienia
-do internetu.
+Obraz jest przetwarzany tylko w telefonie. Podczas ćwiczeń i nauki min nic nie jest nagrywane:
+profil osoby to tylko imię i kilka liczb. Aplikacja nie ma uprawnienia do internetu.
+
+Wyjątkiem jest kalibracja, którą włącza dorosły. Jej zdjęcia leżą w prywatnym katalogu aplikacji
+i wychodzą z telefonu tylko wtedy, gdy ktoś sam wyśle pakiet. Można je usunąć w tym samym oknie.
 
 ## Licencje
 

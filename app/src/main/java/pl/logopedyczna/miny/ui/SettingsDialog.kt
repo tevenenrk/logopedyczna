@@ -35,6 +35,7 @@ class SettingsDialog(
     /** Wybrano, dodano albo usunięto osobę. */
     onPersonChanged: () -> Unit,
     onTeach: () -> Unit,
+    onCalibration: () -> Unit,
     onClose: () -> Unit,
 ) {
     private val live = ArrayList<ProgressBar>()
@@ -81,6 +82,7 @@ class SettingsDialog(
             live += row.findViewById<ProgressBar>(R.id.live)
             rows.addView(row)
         }
+        view.findViewById<Button>(R.id.calibration).setOnClickListener { dialog.dismiss(); onCalibration() }
         dialog = AlertDialog.Builder(context)
             .setTitle(R.string.settings)
             .setView(view)
