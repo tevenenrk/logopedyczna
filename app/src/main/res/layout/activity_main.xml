@@ -165,14 +165,6 @@
                 android:textSize="14sp" />
 
             <LinearLayout
-                android:id="@+id/calib_thumbs"
-                android:layout_width="match_parent"
-                android:layout_height="132dp"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal"
-                android:visibility="gone" />
-
-            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp">
@@ -197,6 +189,128 @@
                     android:textAllCaps="false"
                     android:textColor="@color/przycisk_tekst"
                     android:textSize="15sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/calib_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_margin="12dp"
+            android:background="@drawable/bg_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical"
+            android:paddingVertical="8dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
+
+                <Spinner
+                    android:id="@+id/calib_person"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/calib_who" />
+
+                <TextView
+                    android:id="@+id/calib_remove"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:paddingHorizontal="8dp"
+                    android:text="@string/remove"
+                    android:textColor="#B3263E"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/calib_close"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:paddingHorizontal="8dp"
+                    android:text="@string/teach_close"
+                    android:textColor="#3F5BD9"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <HorizontalScrollView
+                android:id="@+id/calib_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:paddingHorizontal="12dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/calib_poses"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <TextView
+                android:id="@+id/calib_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginVertical="6dp"
+                android:textColor="@color/navy"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
+
+                <Button
+                    android:id="@+id/calib_undo"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/przycisk_jasny"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/calib_undo"
+                    android:textAllCaps="false"
+                    android:textColor="@color/przycisk_tekst"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/calib_save"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/przycisk_jasny"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/calib_save"
+                    android:textAllCaps="false"
+                    android:textColor="@color/przycisk_tekst"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/calib_shoot"
+                    android:layout_width="0dp"
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/przycisk"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/calib_shoot"
+                    android:textAllCaps="false"
+                    android:textColor="@color/przycisk_tekst"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>

@@ -34,10 +34,14 @@ chętnych cztery trudniejsze. Dorosły dotyka „Zapamiętaj”, gdy mina wyjdzi
 
 ## Kalibracja
 
-Na samym dole ustawień jest „Kalibracja ze zdjęciami”: dorosły pokazuje po kolei 14 min (także ich
-słabsze wersje), a apka robi po 3 zdjęcia każdej. Tak samo kolejne osoby. Dziecko nie bierze w tym udziału.
-Pakiet zip ma katalog na osobę, a w nim `mina-numer.jpg` i `.txt` z punktami twarzy, które widział
-telefon (ten sam format co `app/src/test/resources/twarze`). Zdjęć prawdziwych osób nie dodajemy do repo.
+Na samym dole ustawień jest „Kalibracja ze zdjęciami”. Dorosły wybiera osobę i jedną z 14 min
+(także słabsze wersje, bo tak wyglądają pierwsze próby dziecka) i robi dowolnie dużo zdjęć, po 3 naraz.
+Apka niczego przy tym nie ocenia. Dziecko nie bierze w tym udziału.
+
+„Zapisz pakiet” tworzy zip w Pobrane/SmieszneMiny (Android 10+; na starszych od razu okno wysyłania).
+Powyżej 20 MB dzieli go na samodzielne części. W środku jest katalog na osobę, a w nim `mina-numer.jpg`
+i `.txt` z punktami twarzy, które widział telefon (format jak w `app/src/test/resources/twarze`).
+Zdjęć prawdziwych osób nie dodajemy do repo.
 
 ## Budowanie
 
@@ -68,7 +72,8 @@ Obraz jest przetwarzany tylko w telefonie. Podczas ćwiczeń i nauki min nic nie
 profil osoby to tylko imię i kilka liczb. Aplikacja nie ma uprawnienia do internetu.
 
 Wyjątkiem jest kalibracja, którą włącza dorosły. Jej zdjęcia leżą w prywatnym katalogu aplikacji
-i wychodzą z telefonu tylko wtedy, gdy ktoś sam wyśle pakiet. Można je usunąć w tym samym oknie.
+i wychodzą z telefonu tylko wtedy, gdy ktoś sam wyśle pakiet. Można je usunąć przyciskiem „Usuń”,
+ale pakiety zapisane w Pobranych trzeba skasować osobno.
 
 ## Licencje
 

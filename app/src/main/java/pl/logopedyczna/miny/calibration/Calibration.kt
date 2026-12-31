@@ -23,47 +23,23 @@ enum class Pose(val id: String, val title: String, val hint: String, val exercis
     NEUTRAL_END("14-zwykla-koniec", "Znowu zwykła buzia", "Na koniec jeszcze raz zwykła, spokojna buzia."),
 }
 
-/** Przebieg zdjęć jednej osoby: mina → odliczanie → kilka zdjęć → podgląd → następna mina. */
-class Calibration(val person: Int, private val poses: List<Pose>) {
-    enum class Phase { READY, COUNTDOWN, SHOOTING, REVIEW, DONE }
-
-    private var index = 0
+/** Jedna seria zdjęć: odliczanie, a potem kilka klatek. Niczego nie ocenia ani nie odrzuca. */
+class Burst {
     private var elapsed = 0L
     private var shots = 0
 
-    var phase = if (poses.isEmpty()) Phase.DONE else Phase.READY
-        private set
+    val finished get() = shots == SHOTS
 
-    val pose: Pose? get() = poses.getOrNull(index)
-    val step get() = index + 1
-    val steps get() = poses.size
+    /** Ile sekund zostało do pierwszego zdjęcia; 0 = właśnie robimy zdjęcia. */
+    val secondsLeft get() = if (shots > 0) 0 else ((COUNTDOWN_MS - elapsed + 999) / 1000).toInt().coerceAtLeast(1)
 
-    /** Ile sekund pokazać w odliczaniu. */
-    val secondsLeft get() = ((COUNTDOWN_MS - elapsed + 999) / 1000).toInt().coerceAtLeast(1)
-
-    fun start() {
-        if (phase != Phase.READY && phase != Phase.REVIEW) return
-        elapsed = 0
-        shots = 0
-        phase = Phase.COUNTDOWN
-    }
-
-    /** Następna mina: po obejrzeniu zdjęć albo z pominięciem tej, która nie wychodzi. */
-    fun next() {
-        if (phase == Phase.DONE) return
-        index++
-        phase = if (index < poses.size) Phase.READY else Phase.DONE
-    }
-
-    /** Zwraca numer zdjęcia (od 1), które trzeba zrobić z tej klatki, albo null. */
-    fun onFrame(dtMs: Long): Int? {
-        if (phase != Phase.COUNTDOWN && phase != Phase.SHOOTING) return null
+    /** Czy tę klatkę trzeba zapisać jako zdjęcie. */
+    fun onFrame(dtMs: Long): Boolean {
+        if (finished) return false
         elapsed += dtMs.coerceIn(0, 500)
-        if (elapsed < COUNTDOWN_MS + shots * SHOT_EVERY_MS) return null
-        phase = Phase.SHOOTING
+        if (elapsed < COUNTDOWN_MS + shots * SHOT_EVERY_MS) return false
         shots++
-        if (shots == SHOTS) phase = Phase.REVIEW
-        return shots
+        return true
     }
 
     companion object {

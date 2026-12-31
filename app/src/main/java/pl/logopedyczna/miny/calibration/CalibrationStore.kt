@@ -21,47 +21,49 @@ class CalibrationStore(private val dir: File) {
     val people: List<Int>
         get() = dir.listFiles().orEmpty().mapNotNull { it.name.removePrefix(PERSON).toIntOrNull() }.sorted()
 
-    val isEmpty get() = people.isEmpty()
-
-    /** Numer dla nowej osoby. Katalog powstaje dopiero z pierwszym zdjęciem. */
-    fun newPerson() = (people.maxOrNull() ?: 0) + 1
-
+    /** Zdjęcia miny w kolejności robienia. */
     fun photos(person: Int, pose: Pose): List<File> =
-        folder(person).listFiles { f -> f.name.startsWith(pose.id + "-") && f.name.endsWith(".jpg") }.orEmpty().sorted()
-            // „01-zwykla-1” ma pasować do miny „01-zwykla”, a nie do „01-zwykla-cos-1”.
-            .filter { it.nameWithoutExtension.removePrefix(pose.id + "-").toIntOrNull() != null }
+        folder(person).listFiles { f -> f.name.endsWith(".jpg") && number(pose, f) != null }.orEmpty().sortedBy { number(pose, it) }
 
-    fun missing(person: Int): List<Pose> = Pose.entries.filter { photos(person, it).isEmpty() }
-
-    /** Usuwa stare zdjęcia miny przed jej powtórzeniem. */
-    fun clear(person: Int, pose: Pose) = photos(person, pose).forEach { it.delete(); notes(it).delete() }
+    fun delete(photos: List<File>) = photos.forEach { it.delete(); notes(it).delete() }
 
     fun remove(person: Int) { folder(person).deleteRecursively() }
 
-    fun removeAll() { dir.deleteRecursively() }
-
-    fun bytes(): Long = dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+    private fun number(pose: Pose, photo: File) = photo.nameWithoutExtension.removePrefix(pose.id + "-").toIntOrNull()
 
     /**
-     * Zapisuje samą twarz z marginesem, w oryginalnej rozdzielczości, bez reszty pokoju.
+     * Dokłada zdjęcie do miny. Zapisuje samą twarz z marginesem, w oryginalnej rozdzielczości, bez reszty pokoju.
      * Zdjęcie powstaje też wtedy, gdy przy tej minie telefon zgubił twarz, bo to ważna wskazówka.
      */
-    fun save(person: Int, pose: Pose, shot: Int, frame: AnalyzedFrame) {
+    fun save(person: Int, pose: Pose, frame: AnalyzedFrame): File {
         val face = frame.face
         val whole = Rect(0, 0, frame.bitmap.width, frame.bitmap.height)
         val crop = if (face != null) cropAround(face).also { lastCrop = it } else
             Rect(lastCrop ?: whole).also { if (!it.intersect(whole)) it.set(whole) }
-        val file = File(folder(person).apply { mkdirs() }, "${pose.id}-$shot.jpg")
+        val file = File(folder(person).apply { mkdirs() }, "${pose.id}-${(photos(person, pose).lastOrNull()?.let { number(pose, it)!! } ?: 0) + 1}.jpg")
         val cut = Bitmap.createBitmap(frame.bitmap, crop.left, crop.top, crop.width(), crop.height())
         file.outputStream().use { check(cut.compress(Bitmap.CompressFormat.JPEG, QUALITY, it)) }
         notes(file).writeText(describe(face, frame, crop))
+        return file
     }
 
-    /** Pakiet do wysłania: katalogi osób ze zdjęciami. */
-    fun export(out: OutputStream) = ZipOutputStream(out).use { zip ->
-        zip.setLevel(1) // JPEG i tak się już nie skompresuje
-        for (person in people) for (f in folder(person).listFiles().orEmpty().sorted()) {
-            zip.putNextEntry(ZipEntry("miny/${folder(person).name}/${f.name}"))
+    /** Dzieli wszystkie zdjęcia na części, które osobno mieszczą się w [maxBytes]. Zdjęcie i jego opis są zawsze razem. */
+    fun parts(maxBytes: Long): List<List<File>> {
+        val parts = ArrayList<MutableList<File>>()
+        var size = 0L
+        for (person in people) for (pose in Pose.entries) for (photo in photos(person, pose)) {
+            val pair = listOf(photo, notes(photo)).filter { it.exists() }
+            val bytes = pair.sumOf { it.length() }
+            if (parts.isEmpty() || size + bytes > maxBytes) { parts += ArrayList<File>(); size = 0 }
+            parts.last() += pair
+            size += bytes
+        }
+        return parts
+    }
+
+    fun zip(files: List<File>, out: OutputStream) = ZipOutputStream(out).use { zip ->
+        for (f in files) {
+            zip.putNextEntry(ZipEntry("miny/${f.parentFile!!.name}/${f.name}"))
             f.inputStream().use { it.copyTo(zip) }
             zip.closeEntry()
         }
