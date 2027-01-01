@@ -89,7 +89,7 @@ class CalibrationStore(private val dir: File) {
         if (face == null) return "# brak twarzy\n"
         fun n(v: Float, digits: Int) = String.format(Locale.ROOT, "%.${digits}f", v)
         return buildString {
-            appendLine(listOf(face.pucker, face.jawOpen, face.smile, face.smile, face.rollLower, face.rollUpper).joinToString(" ") { n(it, 4) })
+            appendLine(listOf(face.pucker, face.jawOpen, face.smile, face.smile, face.rollLower, face.rollUpper, face.shrugLower).joinToString(" ") { n(it, 4) })
             for (i in face.x.indices) appendLine("${n(face.x[i] - crop.left, 1)} ${n(face.y[i] - crop.top, 1)} ${n(face.z[i], 1)}")
             frame.reading?.let { r ->
                 appendLine("# " + Exercise.entries.joinToString(" ") { "${it.name}=${n(r.measures[it.ordinal], 2)}" })

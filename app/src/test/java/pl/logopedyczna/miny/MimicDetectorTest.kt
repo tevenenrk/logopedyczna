@@ -15,7 +15,7 @@ import pl.logopedyczna.miny.detect.MimicDetector
 class MimicDetectorTest {
     /** Która mina ma zaliczać które ćwiczenie. */
     private val target = mapOf(
-        "jezyk" to Exercise.TONGUE, "dziubek" to Exercise.PUCKER, "policzki" to Exercise.PUFF,
+        "jezyk" to Exercise.TONGUE, "dziubek" to Exercise.PUCKER, "policzki" to Exercise.PUFF, "policzki_usta" to Exercise.PUFF,
         "usmiech" to Exercise.SMILE, "nos" to Exercise.NOSE, "zeby" to Exercise.TEETH,
         "gorna" to Exercise.UPPER_LIP, "dolna" to Exercise.LOWER_LIP,
     )
@@ -46,6 +46,25 @@ class MimicDetectorTest {
     fun `kazda mina zalicza swoje cwiczenie i zadnego innego`() {
         val wrong = wrongAnswers(1f, listOf("neutral2", "otwarte") + target.keys)
         assertTrue(wrong.joinToString("\n", "\n"), wrong.isEmpty())
+    }
+
+    /** Łatwy start ma zaliczać słabe próby, ale nigdy w złą stronę. */
+    @Test
+    fun `latwy start nie myli kierunku jezyka ani policzkow z dziubkiem, takze z daleka`() {
+        val pairs = mapOf("jezyk" to Exercise.NOSE, "jezyk_maly" to Exercise.NOSE, "nos" to Exercise.TONGUE, "zeby" to Exercise.TONGUE,
+            "policzki_usta" to Exercise.PUCKER, "dziubek" to Exercise.PUFF)
+        for (person in Fixtures.people) for (times in 1..2) {
+            val d = MimicDetector()
+            d.levels.fill(Settings.EASY_START)
+            var t = 0L
+            while (!d.isCalibrated) { d.update(Fixtures.smaller(Fixtures.face("$person-neutral"), times), t); t += 33 }
+            for ((pose, wrong) in pairs) {
+                val f = Fixtures.smaller(Fixtures.face("$person-$pose"), times)
+                var s = FloatArray(0)
+                repeat(40) { s = d.update(f, t)!!.scores; t += 33 }
+                assertTrue("$person $pose ${times}x dalej: $wrong=${s[wrong.ordinal]}", s[wrong.ordinal] < ExerciseSession.ACCEPT)
+            }
+        }
     }
 
     @Test

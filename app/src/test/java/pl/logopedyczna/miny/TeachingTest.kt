@@ -84,7 +84,22 @@ class TeachingTest {
         assertNull(settings.active)
         assertEquals(listOf(tata), settings.profiles)
         assertEquals(4, settings.reps)
-        assertEquals(1f, settings.level(Exercise.PUFF), 0f)
+        assertEquals(Settings.EASY_START, settings.level(Exercise.PUFF), 0f)
         assertTrue("po usunięciu nic nie zostaje", prefs.all.keys.none { it.startsWith("osoba_${zosia.id}_") })
+    }
+
+    @Test
+    fun `zaliczona przez doroslego proba obniza poprzeczke, ale niewidoczna nie`() {
+        assertEquals("bez profilu też zaliczamy próby", Settings.EASY_START, settings.level(Exercise.PUFF), 0f)
+        settings.learnFromAttempt(Exercise.PUFF, 0.5f)
+        assertEquals("bez profilu niczego nie zapisujemy", Settings.EASY_START, settings.level(Exercise.PUFF), 0f)
+        settings.addProfile("Zosia")
+        settings.learnFromAttempt(Exercise.PUFF, 0.1f)
+        settings.learnFromAttempt(Exercise.PUFF, 0.9f)
+        assertEquals(Settings.EASY_START, settings.level(Exercise.PUFF), 0f)
+        settings.learnFromAttempt(Exercise.PUFF, 0.5f)
+        assertEquals(0.475f, settings.level(Exercise.PUFF), 0.001f)
+        settings.learnFromAttempt(Exercise.PUFF, 0.3f)
+        assertEquals(Teaching.MIN_LEVEL, settings.level(Exercise.PUFF), 0f)
     }
 }

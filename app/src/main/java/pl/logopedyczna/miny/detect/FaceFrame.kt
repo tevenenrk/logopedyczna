@@ -41,6 +41,8 @@ class FaceFrame(
     val smile: Float,
     val rollLower: Float,
     val rollUpper: Float,
+    /** Dolna warga wypchnięta do góry. */
+    val shrugLower: Float,
     val pixel: (Int, Int) -> Int,
 ) {
     fun dist(a: Int, b: Int): Float {

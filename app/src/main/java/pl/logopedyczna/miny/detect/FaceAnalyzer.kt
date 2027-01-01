@@ -125,6 +125,7 @@ class FaceAnalyzer(
             smile = (score("mouthSmileLeft") + score("mouthSmileRight")) / 2,
             rollLower = score("mouthRollLower"),
             rollUpper = score("mouthRollUpper"),
+            shrugLower = score("mouthShrugLower"),
             pixel = bitmap::getPixel,
         )
     }

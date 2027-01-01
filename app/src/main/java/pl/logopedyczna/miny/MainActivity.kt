@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
     private var analysis: ImageAnalysis? = null
     private var settingsDialog: SettingsDialog? = null
     private var lastFrameMs = 0L
+    private var recentBest = 0f
 
     /** Trwająca nauka min albo null, gdy dziecko po prostu ćwiczy. */
     private var teaching: Teaching? = null
@@ -68,6 +69,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var message: TextView
     private lateinit var permissionPanel: View
     private lateinit var next: View
+    private lateinit var success: View
     private lateinit var settingsButton: View
     private lateinit var teachPanel: View
     private lateinit var teachTitle: TextView
@@ -112,6 +114,7 @@ class MainActivity : ComponentActivity() {
         }
 
         next = findViewById(R.id.next)
+        success = findViewById(R.id.success)
         settingsButton = findViewById(R.id.settings)
         teachPanel = findViewById(R.id.teach_panel)
         teachTitle = findViewById(R.id.teach_title)
@@ -124,6 +127,7 @@ class MainActivity : ComponentActivity() {
         settings = Settings(getSharedPreferences("ustawienia", MODE_PRIVATE))
         applySettings()
         next.setOnClickListener { goTo(session.next()) }
+        success.setOnClickListener { confirmAttempt() }
         settingsButton.setOnClickListener { openSettings() }
         findViewById<View>(R.id.permission_button).setOnClickListener { requestCameraAgain() }
         showExercise()
@@ -215,17 +219,10 @@ class MainActivity : ComponentActivity() {
         teaching?.let { return onTeachingFrame(it, frame, dt) }
 
         val score = frame.reading?.scores?.get(session.exercise.ordinal)
-        when (session.update(score, dt)) {
-            ExerciseSession.Event.REP -> stage.playBurst()
-            ExerciseSession.Event.REWARD -> {
-                stage.playBurst()
-                stage.playReward(session.exercise, ExerciseSession.REWARD_MS)
-                settings.raiseAfterReward(session.exercise)
-                applySettings()
-            }
-            ExerciseSession.Event.NEXT -> showExercise()
-            null -> Unit
-        }
+        // Najwyraźniejsza mina z ostatnich sekund; powoli przygasa.
+        val strength = (frame.reading?.measures?.get(session.exercise.ordinal) ?: 0f) * settings.sensitivity(session.exercise)
+        recentBest = maxOf(strength, recentBest - dt / ATTEMPT_MS)
+        handle(session.update(score, dt))
         val effect = when {
             session.phase == ExerciseSession.Phase.REWARD -> 1f
             score == null -> 0f
@@ -236,6 +233,29 @@ class MainActivity : ComponentActivity() {
         stars.set(session.reps, session.repsGoal)
         pictogram.progress = if (session.waitingForRelease) 1f else session.holdProgress
         showMessage(frame)
+    }
+
+    private fun handle(event: ExerciseSession.Event?) {
+        when (event) {
+            ExerciseSession.Event.REP -> stage.playBurst()
+            ExerciseSession.Event.REWARD -> {
+                stage.playBurst()
+                stage.playReward(session.exercise, ExerciseSession.REWARD_MS)
+                settings.raiseAfterReward(session.exercise)
+                applySettings()
+            }
+            ExerciseSession.Event.NEXT -> showExercise()
+            null -> Unit
+        }
+    }
+
+    /** „Udało się!”: dziecko spróbowało, a apka tego nie zauważyła. */
+    private fun confirmAttempt() {
+        val event = session.confirm() ?: return
+        settings.learnFromAttempt(session.exercise, recentBest)
+        applySettings()
+        handle(event)
+        stars.set(session.reps, session.repsGoal)
     }
 
     private fun showMessage(frame: AnalyzedFrame) {
@@ -259,6 +279,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showExercise() {
+        recentBest = 0f
         title.text = session.exercise.title
         pictogram.exercise = session.exercise
         pictogram.progress = 0f
@@ -295,7 +316,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showPracticeControls(practice: Boolean) {
-        for (v in listOf(next, stars, settingsButton)) v.visibility = if (practice) View.VISIBLE else View.GONE
+        for (v in listOf(next, success, stars, settingsButton)) v.visibility = if (practice) View.VISIBLE else View.GONE
         teachPanel.visibility = if (practice) View.GONE else View.VISIBLE
         // Przycisk „Następne” sam daje karcie dolny margines; bez niego trzeba go dodać.
         card.updatePadding(bottom = if (practice) 0 else card.paddingTop)
@@ -359,7 +380,7 @@ class MainActivity : ComponentActivity() {
         stage.stopReward()
         stage.setEffect(session.exercise, 0f) // dorosły ma widzieć swoją prawdziwą minę
         message.visibility = View.INVISIBLE
-        for (v in listOf(next, stars, settingsButton)) v.visibility = View.GONE
+        for (v in listOf(next, success, stars, settingsButton)) v.visibility = View.GONE
         card.updatePadding(bottom = card.paddingTop)
         findViewById<TextView>(R.id.now).setText(R.string.now_calibration)
         calibration = CalibrationScreen(
@@ -406,5 +427,8 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val TAG = "SmieszneMiny"
+
+        /** Po tylu ms najwyraźniejsza mina przestaje się liczyć jako ostatnia próba. */
+        const val ATTEMPT_MS = 3000f
     }
 }

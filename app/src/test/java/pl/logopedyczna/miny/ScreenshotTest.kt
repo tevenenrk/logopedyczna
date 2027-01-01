@@ -76,7 +76,7 @@ class ScreenshotTest {
             drawBitmap(small, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
         }
         fun FloatArray.moved(d: Float) = FloatArray(size) { this[it] * s + d }
-        return big to FaceFrame(width, 960, f.x.moved(dx), f.y.moved(dy), f.z.moved(0f), f.pucker, f.jawOpen, f.smile, f.rollLower, f.rollUpper, big::getPixel)
+        return big to FaceFrame(width, 960, f.x.moved(dx), f.y.moved(dy), f.z.moved(0f), f.pucker, f.jawOpen, f.smile, f.rollLower, f.rollUpper, f.shrugLower, big::getPixel)
     }
 
     @Test fun zwykla() = shoot("0-zwykla", 822, 1782, "jasna-prosto-neutral", Exercise.TONGUE, 0f)

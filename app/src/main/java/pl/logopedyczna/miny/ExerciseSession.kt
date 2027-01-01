@@ -49,7 +49,16 @@ class ExerciseSession(var repsGoal: Int = 3) {
             return null
         }
         heldMs = if (score >= ACCEPT) heldMs + dt else (heldMs - dt * 2).coerceAtLeast(0f)
-        if (heldMs < HOLD_MS) return null
+        return if (heldMs < HOLD_MS) null else countRep()
+    }
+
+    /**
+     * Dorosły widzi udaną próbę, której apka nie zauważyła. Jeśli apka właśnie sama ją zaliczyła
+     * (albo leci nagroda), nie liczymy jej drugi raz.
+     */
+    fun confirm(): Event? = if (phase == Phase.REWARD || waitingForRelease) null else countRep()
+
+    private fun countRep(): Event {
         heldMs = 0f
         reps++
         waitingForRelease = true

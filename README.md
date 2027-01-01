@@ -19,6 +19,9 @@ Minę trzeba utrzymać ok. 0,6 s, a przed następnym powtórzeniem wrócić do z
 Po serii (domyślnie 3 powtórzenia) leci nagroda i zaczyna się kolejne ćwiczenie.
 W ustawieniach można odznaczyć miny, których dziecko na razie nie ćwiczy.
 
+Gdy dziecko się postarało, a apka tego nie zauważyła, dorosły dotyka **„Udało się!”**. Powtórzenie się
+liczy, a u osoby z profilem apka obniża próg tej miny do poziomu tej próby (o ile coś było widać).
+
 Na początku aplikacja przez chwilę zapamiętuje **zwykłą buzię** i do niej porównuje miny. Robi to
 ponownie, gdy twarz zniknie na ponad 3 sekundy, albo po wybraniu „Zwykła buzia od nowa”.
 
@@ -30,7 +33,9 @@ chętnych cztery trudniejsze. Dorosły dotyka „Zapamiętaj”, gdy mina wyjdzi
 - **Nauczona mina:** próg jest dopasowany do tego, jak wyraźnie robi ją ta osoba.
 - **Łatwy start:** miny, której dziecko jeszcze nie umie, wystarczy na początek 60% typowej.
   Po każdej nagrodzie próg rośnie o 10 punktów, aż do zwykłego poziomu.
-- **Bez profilu:** wszystkie miny mają zwykły poziom.
+- **Bez profilu:** zawsze łatwy start, próg nie rośnie.
+
+Łagodna jest tylko siła miny, nie kierunek: język w górę nigdy nie powinien zaliczyć ćwiczenia „na brodę”.
 
 ## Kalibracja
 
@@ -41,7 +46,9 @@ Apka niczego przy tym nie ocenia. Dziecko nie bierze w tym udziału.
 „Zapisz pakiet” tworzy zip w Pobrane/SmieszneMiny (Android 10+; na starszych od razu okno wysyłania).
 Powyżej 20 MB dzieli go na samodzielne części. W środku jest katalog na osobę, a w nim `mina-numer.jpg`
 i `.txt` z punktami twarzy, które widział telefon (format jak w `app/src/test/resources/twarze`).
-Zdjęć prawdziwych osób nie dodajemy do repo.
+Zdjęć prawdziwych osób nie dodajemy do repo. Detektor można na nich sprawdzić lokalnie, podając katalog
+z rozpakowanymi osobami: `PAKIET=/ścieżka/miny ./gradlew testDebugUnitTest --tests '*RealFacesTest'`.
+Bez tej zmiennej test jest pomijany.
 
 ## Budowanie
 
@@ -57,7 +64,8 @@ by kolejne wersje instalowały się jako aktualizacja. Do Google Play potrzebny 
 
 - `detect/FaceAnalyzer` – klatka z kamery → 478 punktów twarzy (MediaPipe Face Landmarker, na telefonie).
 - `detect/MimicDetector` – ocena 0–1 dla każdej miny. MediaPipe dobrze rozpoznaje sam tylko dziubek
-  i uśmiech; język i wargi wykrywamy po kolorze wokół ust, a policzki po poszerzeniu dołu twarzy.
+  i uśmiech. Język i wargi wykrywamy po kolorze wokół ust, a kierunek języka po tym, którą wargę zakrywa.
+  Nadęte policzki model myli z dziubkiem, więc odróżniamy je po wargach: w dziubku są wysokie, tu płaskie.
 - `Teaching`, `Settings` – nauka min i osobne ustawienia każdej osoby.
 - `ExerciseSession` – utrzymanie miny, powtórzenia, nagroda, następne ćwiczenie.
 - `calibration/` – zdjęcia min dorosłych i pakiet do wysłania.

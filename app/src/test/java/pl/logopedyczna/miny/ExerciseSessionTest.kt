@@ -48,4 +48,16 @@ class ExerciseSessionTest {
         assertEquals(Exercise.NOSE, s.exercise)
         assertEquals(Exercise.PUCKER, s.next())
     }
+
+    @Test
+    fun `dorosly moze zaliczyc probe, ale nie drugi raz te sama`() {
+        val s = ExerciseSession()
+        assertEquals(ExerciseSession.Event.REP, s.confirm())
+        assertEquals("podwójne dotknięcie", null, s.confirm())
+        s.update(0.1f, 33)
+        assertEquals(ExerciseSession.Event.REP, s.confirm())
+        s.update(0.1f, 33)
+        assertEquals(ExerciseSession.Event.REWARD, s.confirm())
+        assertEquals("w trakcie nagrody", null, s.confirm())
+    }
 }

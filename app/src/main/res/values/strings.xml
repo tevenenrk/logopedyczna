@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Śmieszne Miny</string>
     <string name="now">Teraz ćwiczymy</string>
+    <string name="success">Udało się!</string>
     <string name="next">Następne ›</string>
     <string name="settings">Ustawienia</string>
     <string name="done">Gotowe</string>
@@ -27,7 +28,7 @@
     <string name="remove">Usuń</string>
     <string name="remove_person">Usuń tę osobę</string>
     <string name="remove_question">Usunąć profil „%s” razem z nauczonymi minami?</string>
-    <string name="no_profile_help">Dodaj osobę, a apka dopasuje się do jej twarzy.</string>
+    <string name="no_profile_help">Dodaj osobę, a apka dopasuje się do jej prób i będzie powoli wymagać więcej.</string>
     <string name="profile_help">Zapisujemy tylko imię i kilka liczb, bez zdjęć.</string>
     <string name="teach">Naucz apkę min: %s</string>
     <string name="level_standard">Poziom zwykły</string>
